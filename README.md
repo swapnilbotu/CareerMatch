@@ -1,4 +1,4 @@
-# CareerPath Navigator
+# CareerMatch
 
 A comprehensive career guidance application designed to help high school students find their ideal career paths and guide them on how to reach their goals.
 
@@ -97,12 +97,6 @@ Common issues and solutions:
    if __name__ == '__main__':
        app.run(port=5001)  # Change to a different port
    ```
-
-## Contact
-
-For support or questions:
-- Email: swapnilbotu@gmail.com
-- Phone: 916-577-0628
 
 ## License
 
