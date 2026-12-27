@@ -13,6 +13,7 @@ from flask import Flask, abort, redirect, render_template, request, Response, se
 
 from catalog import CAREERS, INTERESTS, SKILLS, STRENGTHS, PERSONALITY, recommendations, resolve_career, slugify
 import utils
+from occupations import OCCUPATIONS
 
 load_dotenv()
 SITE_URL = "https://careermatch.swapnilbotu.com"
@@ -153,12 +154,15 @@ def career_details(career_name):
     if career_name != career["slug"]:
         return redirect(url_for("career_details", career_name=career["slug"]), code=301)
     award_badge("career_researched")
-    data = utils.get_career_data(career["title"])
+    occupation_code = OCCUPATIONS[career["slug"]]
+    data = utils.get_career_data(occupation_code)
     # Always show the curated description; unavailable salary data is never invented.
-    career_data = {"description":career["description"], "source_available":False}
+    career_data = {"description":career["description"], "source_available":False, "occupation_code":occupation_code}
     if data:
         career_data.update({k:v for k,v in data.items() if v})
         career_data["source_available"] = True
+        career_data["occupation_description"] = data.get("description")
+        career_data["description"] = career["description"]
     path = f"/career/{career['slug']}"
     description = f"Explore a career as a {career['title']}: {career['description']} Learn about skills, training, and next steps."
     return render_template("career_details.html", career=career["title"], career_data=career_data, current_career=career,

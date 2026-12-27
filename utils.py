@@ -1,5 +1,6 @@
 """CareerOneStop data adapter. Missing upstream data is not invented."""
-from functools import lru_cache
+from decimal import Decimal, InvalidOperation
+import re
 import logging
 import os
 import time
@@ -11,6 +12,7 @@ from dotenv import load_dotenv
 load_dotenv()
 LOGGER = logging.getLogger(__name__)
 BASE = "https://api.careeronestop.org/v1/occupation"
+_CACHE = {}
 REFERENCE_LOCATION = "95747"  # Configured California reference location from original app.
 
 def _get(url, params=None):
@@ -34,53 +36,62 @@ def _safe_url(value):
 def _as_list(value):
     return value if isinstance(value,list) else []
 
-def _median(record):
-    value = record.get("Median")
-    if value is None or str(value).strip().lower() in {"", "n/a", "data not available", "none"}:
+def _median(record, period):
+    raw = str(record.get("Median", "")).strip().replace("$", "").replace(",", "")
+    if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", raw):
         return None
-    text = str(value).strip()
-    return text if text.startswith("$") else "$"+text
+    try:
+        value = Decimal(raw)
+        if value <= 0:
+            return None
+        return f"${value:,.0f}" if period == "Annual" else f"${value:,.2f}"
+    except InvalidOperation:
+        return None
 
-@lru_cache(maxsize=128)
-def _career_data(career_name, hour):
+def _wage_parts(records):
+    parts = {}
+    for record in _as_list(records):
+        if not isinstance(record, dict):
+            continue
+        rate = str(record.get("RateType") or record.get("WageType") or "").lower()
+        period = "Annual" if rate in {"annual","yearly","a"} else "Hourly" if rate in {"hourly","hour","h"} else None
+        if period and (median := _median(record, period)):
+            parts[period] = median
+    return "; ".join(f"{period}: {parts[period]}" for period in ("Annual","Hourly") if period in parts)
+
+def _career_data(code):
     user_id = os.getenv("CAREER_USER_ID")
     if not user_id or not os.getenv("CAREER_API_TOKEN"):
         return None
     user_id = quote(user_id,safe="")
-    result = _get(f"{BASE}/{user_id}/{quote(career_name,safe='')}/N/0/10")
-    if not isinstance(result,dict):
-        return None
-    matches = _as_list(result.get("OccupationList"))
-    if not matches:
-        return None
-    match = next((item for item in matches if str(item.get("OnetTitle","")).casefold()==career_name.casefold()),matches[0])
-    code = match.get("OnetCode")
-    if not code:
-        return None
     detail = _get(f"{BASE}/{user_id}/{quote(str(code),safe='')}/{REFERENCE_LOCATION}",
         params={"training":True,"dwas":True,"wages":True,"projectedEmployment":True,
                 "relatedOnetTitles":True,"trainingPrograms":True,"enableMetaData":True,"videos":True})
     if not isinstance(detail,dict) or not _as_list(detail.get("OccupationDetail")):
         return None
-    item = detail["OccupationDetail"][0]
-    if not isinstance(item,dict):
+    # Require an exact ID in the response; never display an unrelated search match.
+    item = next((record for record in detail["OccupationDetail"]
+                 if isinstance(record,dict) and str(record.get("OnetCode","")) == code), None)
+    if not item:
+        LOGGER.warning("CareerOneStop occupation code %s not returned", code)
         return None
-    wages = _as_list((item.get("Wages") or {}).get("StateWagesList"))
-    wage_parts = []
-    for w in wages[:2]:
-        if not isinstance(w,dict):
-            continue
-        median = _median(w)
-        if median:
-            period = str(w.get("RateType") or w.get("WageType") or ("Annual" if not wage_parts else "Hourly"))
-            wage_parts.append(f"{period}: {median}")
+    wages = item.get("Wages") or {}
+    wage_parts = _wage_parts(wages.get("StateWagesList"))
+    region = "California"
+    if not wage_parts:
+        wage_parts = _wage_parts(wages.get("NationalWagesList"))
+        region = "United States"
+    projection_data = item.get("Projections") or {}
     projections = []
-    for p in _as_list((item.get("Projections") or {}).get("Projections"))[:2]:
+    for p in _as_list(projection_data.get("Projections")):
         if not isinstance(p,dict):
             continue
-        value, location = p.get("PerCentChange"),p.get("StateName")
-        if value is not None and location:
-            projections.append(f"{location}: {value}% projected employment change")
+        value, location = str(p.get("PerCentChange", "")).rstrip("%"), p.get("StateName")
+        if location and re.fullmatch(r"-?\d+(?:\.\d+)?", value):
+            start = p.get("EstimatedYear") or projection_data.get("EstimatedYear")
+            end = p.get("ProjectedYear") or projection_data.get("ProjectedYear")
+            period = f" ({start}–{end})" if start and end else ""
+            projections.append(f"{location}: {value}% projected employment change{period}")
     training = []
     for program in _as_list(item.get("TrainingPrograms"))[:10]:
         if isinstance(program,str):
@@ -97,9 +108,13 @@ def _career_data(career_name, hour):
                 if video:
                     break
     return {
-        "title":item.get("OnetTitle") or match.get("OnetTitle"),
-        "description":item.get("OnetDescription") or match.get("OccupationDescription"),
-        "salary_range":"; ".join(wage_parts) or None,
+        "title":item.get("OnetTitle"),
+        "description":item.get("OnetDescription"),
+        "salary_range":wage_parts or None,
+        "wage_region":region,
+        "wage_year":wages.get("WageYear"),
+        "wage_basis":(wages.get("SocWageInfo") or {}).get("SocTitle") or item.get("OnetTitle"),
+        "projection_basis":projection_data.get("OccupationTitle") or item.get("OnetTitle"),
         "education_required":(item.get("EducationTraining") or {}).get("EducationTitle"),
         "daily_tasks":[p.get("DwaTitle") for p in _as_list(item.get("Dwas"))[:10] if isinstance(p,dict) and p.get("DwaTitle")],
         "growth_projections":"; ".join(projections) or None,
@@ -107,10 +122,20 @@ def _career_data(career_name, hour):
         "video_url":video,
     }
 
-def get_career_data(career_name):
+def get_career_data(code):
+    """Cache successful responses only. A transient API failure must not blank an
+    occupation for an hour; retain a previous success during brief outages."""
+    cached = _CACHE.get(code)
+    now = time.monotonic()
+    if cached and now - cached[0] < 3600:
+        return cached[1]
     try:
-        # Hour-bucketed cache avoids stale data and repeated external requests in warm functions.
-        return _career_data(career_name,int(time.time()//3600))
+        data = _career_data(code)
+        if data:
+            _CACHE[code] = (now, data)
+            return data
     except (AttributeError, KeyError, TypeError, ValueError):
-        LOGGER.warning("CareerOneStop response could not be parsed")
-        return None
+        LOGGER.warning("CareerOneStop response could not be parsed for %s", code)
+    if cached:
+        return {**cached[1], "cached": True}
+    return None

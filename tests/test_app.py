@@ -4,6 +4,8 @@ import unittest
 import xml.etree.ElementTree as ET
 from unittest.mock import patch, Mock
 import requests
+import utils
+from occupations import OCCUPATIONS
 
 from career_app import app, SITE_URL, get_chat_response
 from catalog import CAREERS
@@ -97,6 +99,36 @@ class CareerMatchTests(unittest.TestCase):
             self.assertIn("couldn't connect",reply)
             self.assertIn('HTTP 403',' '.join(logs.output))
             self.assertNotIn('sensitive provider details',' '.join(logs.output))
+
+    def test_every_career_has_explicit_occupation_mapping(self):
+        self.assertEqual(set(OCCUPATIONS), {c["slug"] for c in CAREERS})
+        self.assertEqual(OCCUPATIONS["machine-learning-engineer"],"15-1252.00")
+        self.assertEqual(OCCUPATIONS["frontend-developer"],"15-1254.00")
+        self.assertEqual(OCCUPATIONS["data-scientist"],"15-2051.00")
+
+    def test_career_api_uses_exact_code_and_national_wage_fallback(self):
+        item = {"OnetCode":"15-1252.00","OnetTitle":"Software Developers",
+                "Wages":{"StateWagesList":[{"RateType":"Annual","Median":"Data Not Available"}],
+                         "NationalWagesList":[{"RateType":"Hourly","Median":"60.25"},{"RateType":"Annual","Median":"125320"}],
+                         "WageYear":"2025"},
+                "Projections":{"OccupationTitle":"Software Developers",
+                    "Projections":[{"StateName":"United States","PerCentChange":"10","EstimatedYear":"2025","ProjectedYear":"2035"}]}}
+        with patch.dict('os.environ',{'CAREER_USER_ID':'test','CAREER_API_TOKEN':'test'}), patch('utils._get', return_value={"OccupationDetail":[item]}) as fetch:
+            data=utils._career_data("15-1252.00")
+            self.assertEqual(fetch.call_count,1)
+            self.assertIn("/15-1252.00/",fetch.call_args.args[0])
+            self.assertEqual(data["salary_range"],"Annual: $125,320; Hourly: $60.25")
+            self.assertEqual(data["wage_region"],"United States")
+            self.assertIn("2025–2035",data["growth_projections"])
+            self.assertIsNone(utils._career_data("15-1254.00")) # Never silently use a different job.
+
+    def test_api_failure_is_not_cached(self):
+        utils._CACHE.clear()
+        with patch("utils._career_data",side_effect=[None,{"title":"Data Scientists"}]) as fetch:
+            self.assertIsNone(utils.get_career_data("15-2051.00"))
+            self.assertEqual(utils.get_career_data("15-2051.00")["title"],"Data Scientists")
+            self.assertEqual(fetch.call_count,2)
+        utils._CACHE.clear()
 
     def test_volunteer_and_assets(self):
         r=self.client.get('/volunteer?career=data-scientist&zip_code=95747')

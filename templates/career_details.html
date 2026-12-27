@@ -17,13 +17,14 @@
             <h1 class="mb-4">{{ career }}</h1>
             <p class="lead">{{ current_career.description }}</p>
             {% if career_data.source_available %}
-            <p class="small text-muted">Occupation information: <a href="https://www.careeronestop.org/">CareerOneStop</a>{% if career_data.title and career_data.title != career %} (related occupation: {{ career_data.title }}){% endif %}. Wage information uses a California reference location and may vary by region.</p>
-            {% else %}<p class="small text-muted">Live occupation data is temporarily unavailable. Explore the introductory resources below.</p>{% endif %}
+            <p class="small text-muted">Occupation information: <a href="https://www.careeronestop.org/">CareerOneStop</a> and <a href="https://www.onetonline.org/link/summary/{{ career_data.occupation_code }}">O*NET</a>. <strong>Reference occupation: {{ career_data.title }}.</strong> Official statistics may describe a broader occupational group rather than this specific job title.{% if career_data.cached %} Showing last available data.{% endif %}</p>
+            {% else %}<p class="small text-muted">Live occupation data is temporarily unavailable. View the <a href="https://www.onetonline.org/link/summary/{{ career_data.occupation_code }}">reference occupation on O*NET</a> for wages, outlook and education.</p>{% endif %}
             
             <div class="card mb-4">
                 <div class="card-body">
                     <h2 class="h5 card-title">Overview</h2>
                     <p class="card-text">{{ career_data.description }}</p>
+                    {% if career_data.occupation_description %}<p class="card-text"><strong>Reference occupation:</strong> {{ career_data.occupation_description }}</p>{% endif %}
                 </div>
             </div>
             
@@ -196,8 +197,9 @@
                     <p class="card-text">
                         {% if career_data.salary_range %}
                             {{ career_data.salary_range }}
+                            <br><small class="text-muted">{{ career_data.wage_region }}{% if career_data.wage_year %}, {{ career_data.wage_year }}{% endif %}; occupation: {{ career_data.wage_basis }}</small>
                         {% else %}
-                            Salary data is currently unavailable.
+                            Salary data is currently unavailable. <a href="https://www.onetonline.org/link/localwages/{{ career_data.occupation_code }}?st=CA">View wage data on O*NET</a>.
                         {% endif %}
                     </p>
                 </div>
@@ -209,8 +211,9 @@
                     <p class="card-text">
                         {% if career_data.growth_projections %}
                             {{ career_data.growth_projections }}
+                            <br><small class="text-muted">Occupation: {{ career_data.projection_basis }}</small>
                         {% else %}
-                            Employment projections are currently unavailable.
+                            Employment projections are currently unavailable. <a href="https://www.onetonline.org/link/localtrends/{{ career_data.occupation_code }}">View employment trends on O*NET</a>.
                         {% endif %}
                     </p>
                 </div>
