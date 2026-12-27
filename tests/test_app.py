@@ -2,9 +2,10 @@ import html
 import re
 import unittest
 import xml.etree.ElementTree as ET
-from unittest.mock import patch
+from unittest.mock import patch, Mock
+import requests
 
-from career_app import app, SITE_URL
+from career_app import app, SITE_URL, get_chat_response
 from catalog import CAREERS
 
 class CareerMatchTests(unittest.TestCase):
@@ -86,6 +87,16 @@ class CareerMatchTests(unittest.TestCase):
             self.assertEqual(ai.call_count,1)
             r=self.client.get(r.location)
             self.assertIn('Start by taking a Python course.',r.get_data(as_text=True))
+
+    def test_gemini_http_errors_are_sanitized(self):
+        response=Mock(status_code=403)
+        response.raise_for_status.side_effect=requests.HTTPError("sensitive provider details",response=response)
+        with patch.dict('os.environ', {'GOOGLE_API_KEY':'test-only'}), patch('career_app.requests.post',return_value=response):
+            with self.assertLogs(app.logger,level='WARNING') as logs:
+                reply=get_chat_response('Test question','technology careers',[])
+            self.assertIn("couldn't connect",reply)
+            self.assertIn('HTTP 403',' '.join(logs.output))
+            self.assertNotIn('sensitive provider details',' '.join(logs.output))
 
     def test_volunteer_and_assets(self):
         r=self.client.get('/volunteer?career=data-scientist&zip_code=95747')

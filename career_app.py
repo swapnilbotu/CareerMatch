@@ -200,6 +200,7 @@ def volunteer_opportunities():
 def get_chat_response(message, career, history):
     key = os.getenv("GOOGLE_API_KEY")
     if not key:
+        app.logger.warning("Gemini API key is not configured")
         return "The AI advisor is temporarily unavailable. You can still use the career explorer and career quiz."
     contents = [{"role":"user" if msg["role"]=="user" else "model","parts":[{"text":msg["content"]}]} for msg in history[-4:]]
     contents.append({"role":"user","parts":[{"text":message}]})
@@ -209,9 +210,9 @@ def get_chat_response(message, career, history):
         "Do not request personal information, invent current statistics, or guarantee employment. "
         "Be honest about uncertainty. Aim for under 140 words."
     )}]}, "contents":contents, "generationConfig":{"maxOutputTokens":600,"temperature":0.5}}
-    model_name = os.getenv("GEMINI_MODEL","gemini-flash-lite-latest")
+    model_name = os.getenv("GEMINI_MODEL","gemini-3.5-flash-lite")
     if not re.fullmatch(r"[a-zA-Z0-9._-]+",model_name):
-        model_name = "gemini-flash-lite-latest"
+        model_name = "gemini-3.5-flash-lite"
     try:
         response = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent",
             json=body, headers={"x-goog-api-key":key}, timeout=(3,18))
@@ -220,8 +221,14 @@ def get_chat_response(message, career, history):
         answer = "\n".join(part["text"] for part in parts if part.get("text") and not part.get("thought")).strip()
         if answer:
             return answer[:1200]
-    except (requests.RequestException, ValueError, IndexError, KeyError, TypeError):
-        app.logger.warning("Gemini chat request did not complete")
+    except requests.HTTPError as exc:
+        status = exc.response.status_code if exc.response is not None else "unknown"
+        # Log status only: response bodies and exceptions may contain sensitive data.
+        app.logger.warning("Gemini API returned HTTP %s", status)
+    except requests.RequestException as exc:
+        app.logger.warning("Gemini connection failure: %s", type(exc).__name__)
+    except (ValueError, IndexError, KeyError, TypeError):
+        app.logger.warning("Gemini did not return a usable text response")
     return "The AI advisor couldn't connect right now. Please try again shortly or explore careers and the career quiz."
 
 @app.route("/chatbot/", defaults={"career":"general"}, methods=["GET","POST"])
