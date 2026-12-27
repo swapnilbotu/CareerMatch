@@ -3,20 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Career Match{% endblock %}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+    <title>{{ seo.title }}</title>
+    <meta name="description" content="{{ seo.description }}">
+    <meta name="robots" content="{{ 'index, follow, max-image-preview:large' if seo.index else 'noindex, follow' }}">
+    {% if seo.index %}<link rel="canonical" href="{{ seo.canonical }}">{% endif %}
+    <meta property="og:site_name" content="CareerMatch">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ seo.title }}">
+    <meta property="og:description" content="{{ seo.description }}">
+    <meta property="og:url" content="{{ seo.canonical }}">
+    <meta property="og:image" content="{{ site_url }}/static/img/social-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="CareerMatch: Find your tech career path">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ seo.title }}">
+    <meta name="twitter:description" content="{{ seo.description }}">
+    <meta name="twitter:image" content="{{ site_url }}/static/img/social-card.png">
+    <link rel="icon" href="{{ url_for('static', filename='img/favicon.ico') }}" sizes="any">
+    <meta name="theme-color" content="#245f9b">
+    {% for item in seo.schema %}<script type="application/ld+json">{{ item|tojson }}</script>{% endfor %}
+    <link href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons.min.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
+    <a class="visually-hidden-focusable position-absolute top-0 start-0 p-2 bg-white" href="#main-content">Skip to content</a>
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
         <div class="container">
             <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
-                <i class="bi bi-briefcase-fill me-2"></i>Career Match
+                <i class="bi bi-briefcase-fill me-2"></i>CareerMatch
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
@@ -47,7 +67,7 @@
     </nav>
 
     <!-- Main Content -->
-    <main class="py-4">
+    <main id="main-content" class="py-4">
         <div class="container">
             {% block content %}{% endblock %}
         </div>
@@ -58,35 +78,36 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-6">
-                    <h5 class="text-primary mb-3">Career Match</h5>
+                    <p class="h5 text-primary mb-3">CareerMatch</p>
                     <p class="text-muted">Helping high school students discover their perfect career path through AI-powered guidance and personalized recommendations.</p>
                 </div>
                 <div class="col-md-3">
-                    <h6 class="text-primary mb-3">Quick Links</h6>
+                    <p class="h6 text-primary mb-3">Quick Links</p>
                     <ul class="list-unstyled">
                         <li><a href="{{ url_for('index') }}" class="text-decoration-none text-muted">Home</a></li>
                         <li><a href="{{ url_for('quiz') }}" class="text-decoration-none text-muted">Career Quiz</a></li>
                         <li><a href="{{ url_for('career_explorer') }}" class="text-decoration-none text-muted">Career Explorer</a></li>
                         <li><a href="{{ url_for('chatbot', career='general') }}" class="text-decoration-none text-muted">Career Bot</a></li>
+                        <li><a href="{{ url_for('faq') }}" class="text-decoration-none text-muted">FAQ</a></li>
                     </ul>
                 </div>
                 <div class="col-md-3">
-                    <h6 class="text-primary mb-3">Contact</h6>
+                    <p class="h6 text-primary mb-3">Contact</p>
                     <ul class="list-unstyled">
-                        <li class="text-muted"><i class="bi bi-envelope me-2"></i>swapnilbotu@gmail.com</li>
-                        <li class="text-muted"><i class="bi bi-telephone me-2"></i>916-577-0628</li>
+                        <li><a href="mailto:swapnilbotu@gmail.com" class="text-decoration-none"><i class="bi bi-envelope me-2" aria-hidden="true"></i>Contact Swapnil</a></li>
+                        <li><a href="https://swapnilbotu.com/" class="text-decoration-none">Built by Swapnil Botu</a></li>
                     </ul>
                 </div>
             </div>
             <hr>
             <div class="text-center text-muted">
-                <small>&copy; 2025 Career Match. All rights reserved.</small>
+                <small>&copy; {{ site_year }} CareerMatch. All rights reserved.</small>
             </div>
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script defer src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html> 

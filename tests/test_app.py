@@ -1,0 +1,101 @@
+import html
+import re
+import unittest
+import xml.etree.ElementTree as ET
+from unittest.mock import patch
+
+from career_app import app, SITE_URL
+from catalog import CAREERS
+
+class CareerMatchTests(unittest.TestCase):
+    def setUp(self):
+        app.config.update(TESTING=True, SESSION_COOKIE_SECURE=False)
+        self.client=app.test_client()
+        self.client.get("/quiz")
+        with self.client.session_transaction() as sess:
+            self.csrf=sess["csrf_token"]
+
+    def test_indexable_public_pages(self):
+        for path in ('/', '/quiz', '/career-explorer', '/faq'):
+            with self.subTest(path=path):
+                response=self.client.get(path)
+                self.assertEqual(response.status_code,200)
+                text=response.get_data(as_text=True)
+                self.assertIn(f'rel="canonical" href="{SITE_URL}{path}"',text)
+                self.assertIn('name="description"',text)
+                self.assertIn('index, follow',text)
+                self.assertNotIn('careermatchai.xyz',text)
+
+    def test_sitemap_all_urls_are_canonical_and_work(self):
+        response=self.client.get('/sitemap.xml')
+        self.assertEqual(response.status_code,200)
+        root=ET.fromstring(response.data)
+        urls=[el.text for el in root.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+        self.assertEqual(len(urls),len(CAREERS)+4)
+        self.assertEqual(len(set(urls)),len(urls))
+        for url in urls:
+            self.assertTrue(url.startswith(SITE_URL))
+            self.assertNotIn('?',url)
+            r=self.client.get(url.removeprefix(SITE_URL))
+            self.assertEqual(r.status_code,200,url)
+            self.assertIn(f'rel="canonical" href="{url}"',r.get_data(as_text=True))
+
+    def test_robots(self):
+        r=self.client.get('/robots.txt')
+        self.assertEqual(r.status_code,200)
+        self.assertIn(f'Sitemap: {SITE_URL}/sitemap.xml',r.get_data(as_text=True))
+
+    def test_aliases_and_old_host(self):
+        for alias, slug in [('software-engineer','software-developer'),('Software%20Developer','software-developer'),('UI/UX%20Designer','ui-ux-designer')]:
+            r=self.client.get('/career/'+alias)
+            self.assertEqual(r.status_code,301)
+            self.assertTrue(r.location.endswith('/career/'+slug))
+        r=self.client.get('/quiz',base_url='https://www.careermatchai.xyz')
+        self.assertEqual(r.status_code,308)
+        self.assertEqual(r.location,SITE_URL+'/quiz')
+
+    def test_career_fallback_and_404(self):
+        with patch('utils.get_career_data',return_value=None):
+            r=self.client.get('/career/data-scientist')
+            self.assertIn('Live occupation data is temporarily unavailable',r.get_data(as_text=True))
+            self.assertIn('Salary data is currently unavailable',r.get_data(as_text=True))
+        bad=self.client.get('/career/unknown-career')
+        self.assertEqual(bad.status_code,404)
+        self.assertIn('noindex',bad.headers['X-Robots-Tag'])
+
+    def test_quiz_varies_by_answers_and_rejects_incomplete(self):
+        ai=self.client.post('/quiz',data={'csrf_token':self.csrf,'interests':'ai','skills':'ai','strengths':'research','personality':'research'})
+        web=self.client.post('/quiz',data={'csrf_token':self.csrf,'interests':'web','skills':'frontend','strengths':'creative','personality':'agency'})
+        self.assertEqual(ai.status_code,200)
+        self.assertEqual(web.status_code,200)
+        self.assertIn('Machine Learning Engineer',ai.get_data(as_text=True))
+        self.assertIn('Frontend Developer',web.get_data(as_text=True))
+        self.assertNotEqual(ai.data,web.data)
+        self.assertIn('noindex',ai.headers['X-Robots-Tag'])
+        self.assertEqual(self.client.post('/quiz',data={'csrf_token':self.csrf}).status_code,400)
+
+    def test_chat_prefill_no_api_get_and_post(self):
+        with patch('career_app.get_chat_response',return_value='Start by taking a Python course.') as ai:
+            r=self.client.get('/chatbot/data-scientist?question=How%20can%20I%20start%3F')
+            self.assertEqual(r.status_code,200)
+            self.assertFalse(ai.called)
+            self.assertIn('How can I start?',r.get_data(as_text=True))
+            self.assertIn('noindex',r.headers['X-Robots-Tag'])
+            r=self.client.post('/chatbot/data-scientist',data={'csrf_token':self.csrf,'message':'How can I start?'})
+            self.assertEqual(r.status_code,303)
+            self.assertEqual(ai.call_count,1)
+            r=self.client.get(r.location)
+            self.assertIn('Start by taking a Python course.',r.get_data(as_text=True))
+
+    def test_volunteer_and_assets(self):
+        r=self.client.get('/volunteer?career=data-scientist&zip_code=95747')
+        self.assertEqual(r.status_code,200)
+        self.assertIn('Find local volunteer opportunities',r.get_data(as_text=True))
+        self.assertIn('noindex',r.headers['X-Robots-Tag'])
+        for path in ['/static/vendor/bootstrap.min.css','/static/vendor/bootstrap.bundle.min.js','/static/vendor/bootstrap-icons.min.css','/static/vendor/fonts/bootstrap-icons.woff','/static/img/social-card.png','/static/img/favicon.ico']:
+            response=self.client.get(path)
+            self.assertEqual(response.status_code,200,path)
+            response.close()
+
+if __name__ == '__main__':
+    unittest.main()

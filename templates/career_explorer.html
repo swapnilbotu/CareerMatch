@@ -27,11 +27,11 @@
                                class="form-control form-control-lg" 
                                placeholder="Search for careers..."
                                aria-label="Search careers">
-                        <button class="btn btn-outline-secondary" type="button" id="clearSearch">
+                        <button class="btn btn-outline-secondary" type="button" id="clearSearch" aria-label="Clear search">
                             <i class="bi bi-x-lg"></i>
                         </button>
                     </div>
-                    <div id="searchFeedback" class="form-text text-center mt-2"></div>
+                    <div id="searchFeedback" role="status" aria-live="polite" class="form-text text-center mt-2"></div>
                 </div>
             </div>
         </div>
@@ -42,11 +42,11 @@
             <!-- Categories Sidebar -->
             <div class="card sticky-top" style="top: 2rem;">
                 <div class="card-header">
-                    <h5 class="card-title mb-0">Categories</h5>
+                    <p class="h5 card-title mb-0">Categories</p>
                 </div>
                 <div class="list-group list-group-flush">
                     {% for category in career_categories.keys() %}
-                    <a href="#{{ category|lower|replace(' ', '-') }}" class="list-group-item list-group-item-action">
+                    <a href="#{{ career_slug(category) }}" class="list-group-item list-group-item-action">
                         {{ category }}
                         <span class="badge bg-primary rounded-pill float-end">{{ career_categories[category]|length }}</span>
                     </a>
@@ -58,27 +58,19 @@
         <div class="col-md-9">
             <!-- Career Categories -->
             {% for category, careers in career_categories.items() %}
-            <div class="mb-5 career-category" id="{{ category|lower|replace(' ', '-') }}">
+            <div class="mb-5 career-category" id="{{ career_slug(category) }}">
                 <h2 class="h3 mb-4">{{ category }}</h2>
                 <div class="row row-cols-1 row-cols-md-2 g-4">
                     {% for career in careers %}
                     <div class="col career-item">
                         <div class="card h-100 career-card">
                             <div class="card-body">
-                                <h5 class="card-title">{{ career.title }}</h5>
-                                <p class="card-text text-muted">{{ career.description[:150] }}...</p>
-                                <div class="career-stats">
-                                    <span class="badge bg-info">
-                                        <i class="bi bi-graph-up"></i> Growth: {{ career.growth_rate }}%
-                                    </span>
-                                    <span class="badge bg-success">
-                                        <i class="bi bi-currency-dollar"></i> Avg. Salary: ${{ career.avg_salary }}
-                                    </span>
-                                </div>
+                                <h3 class="h5 card-title">{{ career.title }}</h3>
+                                <p class="card-text text-muted">{{ career.description }}</p>
                             </div>
                             <div class="card-footer bg-transparent border-top-0">
-                                <a href="{{ url_for('career_details', career_name=career.title) }}" class="btn btn-outline-primary w-100">
-                                    Learn More
+                                <a href="{{ url_for('career_details', career_name=career.slug) }}" class="btn btn-outline-primary w-100">
+                                    Explore {{ career.title }}
                                 </a>
                             </div>
                         </div>

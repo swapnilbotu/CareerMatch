@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5 text-center">
+  <h1>Page not found</h1>
+  <p>That career or page may have moved. Browse the career explorer to find your next step.</p>
+  <a class="btn btn-primary" href="{{ url_for('career_explorer') }}">Explore careers</a>
+  <a class="btn btn-outline-primary" href="{{ url_for('index') }}">Home</a>
+</div>
+{% endblock %}

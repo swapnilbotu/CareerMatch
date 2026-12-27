@@ -1,0 +1,197 @@
+[
+  {
+    "title": "Software Developer",
+    "description": "Design and develop software applications and systems.",
+    "category": "Software Development"
+  },
+  {
+    "title": "Full Stack Developer",
+    "description": "Develop both frontend and backend of web applications.",
+    "category": "Software Development"
+  },
+  {
+    "title": "Mobile App Developer",
+    "description": "Create applications for iOS and Android platforms.",
+    "category": "Software Development"
+  },
+  {
+    "title": "DevOps Engineer",
+    "description": "Combine development and operations to improve deployment efficiency.",
+    "category": "Software Development"
+  },
+  {
+    "title": "Data Scientist",
+    "description": "Analyze complex data sets to help organizations make better decisions.",
+    "category": "Data Science & AI"
+  },
+  {
+    "title": "Data Engineer",
+    "description": "Build systems to collect, process, and store data at scale.",
+    "category": "Data Science & AI"
+  },
+  {
+    "title": "Machine Learning Engineer",
+    "description": "Design, develop, and deploy machine learning models and systems. Build scalable ML pipelines, implement algorithms, and optimize model performance for real-world applications.",
+    "category": "Data Science & AI"
+  },
+  {
+    "title": "Business Intelligence Analyst",
+    "description": "Transform data into actionable business insights.",
+    "category": "Data Science & AI"
+  },
+  {
+    "title": "Statistician",
+    "description": "Apply statistical methods to analyze data and solve problems.",
+    "category": "Data Science & AI"
+  },
+  {
+    "title": "Big Data Engineer",
+    "description": "Focus on large-scale data processing and storage systems.",
+    "category": "Data Science & AI"
+  },
+  {
+    "title": "Cybersecurity Analyst",
+    "description": "Protect computer systems and networks from cyber threats.",
+    "category": "Cybersecurity"
+  },
+  {
+    "title": "Security Engineer",
+    "description": "Design and implement security systems and protocols.",
+    "category": "Cybersecurity"
+  },
+  {
+    "title": "Penetration Tester",
+    "description": "Test systems for security vulnerabilities.",
+    "category": "Cybersecurity"
+  },
+  {
+    "title": "Information Security Officer",
+    "description": "Develop and enforce security policies and procedures.",
+    "category": "Cybersecurity"
+  },
+  {
+    "title": "Cloud Architect",
+    "description": "Design and implement cloud infrastructure solutions.",
+    "category": "Cloud Computing"
+  },
+  {
+    "title": "Cloud Engineer",
+    "description": "Build and maintain cloud-based systems and applications.",
+    "category": "Cloud Computing"
+  },
+  {
+    "title": "Cloud Security Engineer",
+    "description": "Secure cloud environments and data.",
+    "category": "Cloud Computing"
+  },
+  {
+    "title": "Cloud Administrator",
+    "description": "Manage and monitor cloud services and resources.",
+    "category": "Cloud Computing"
+  },
+  {
+    "title": "AI Research Scientist",
+    "description": "Research and develop new AI algorithms and models.",
+    "category": "Data Science & AI"
+  },
+  {
+    "title": "Natural Language Processing Engineer",
+    "description": "Develop systems that understand and process human language.",
+    "category": "Data Science & AI"
+  },
+  {
+    "title": "Computer Vision Engineer",
+    "description": "Develop systems that can interpret visual information.",
+    "category": "Data Science & AI"
+  },
+  {
+    "title": "Robotics Engineer",
+    "description": "Design, build, and program robots.",
+    "category": "Data Science & AI"
+  },
+  {
+    "title": "Game Developer",
+    "description": "Design, develop, and produce video games.",
+    "category": "Game Development"
+  },
+  {
+    "title": "Game Designer",
+    "description": "Create the concepts, rules, and story of video games.",
+    "category": "Game Development"
+  },
+  {
+    "title": "Game Programmer",
+    "description": "Write code for game mechanics, AI, and graphics.",
+    "category": "Game Development"
+  },
+  {
+    "title": "3D Artist (Games)",
+    "description": "Create 3D models and textures for game environments and characters.",
+    "category": "Game Development"
+  },
+  {
+    "title": "Frontend Developer",
+    "description": "Build the user-facing part of websites and web applications.",
+    "category": "Web Development"
+  },
+  {
+    "title": "Backend Developer",
+    "description": "Build the server-side logic and databases for web applications.",
+    "category": "Web Development"
+  },
+  {
+    "title": "Full Stack Web Developer",
+    "description": "Work on both the frontend and backend of web applications.",
+    "category": "Web Development"
+  },
+  {
+    "title": "Web Designer",
+    "description": "Focus on the visual and user experience aspects of websites.",
+    "category": "Web Development"
+  },
+  {
+    "title": "UI/UX Designer",
+    "description": "Design user interfaces and user experiences for web applications.",
+    "category": "Web Development"
+  },
+  {
+    "title": "Blockchain Developer",
+    "description": "Design and develop blockchain-based applications and smart contracts.",
+    "category": "Blockchain"
+  },
+  {
+    "title": "Cryptocurrency Analyst",
+    "description": "Research and analyze cryptocurrency markets and trends.",
+    "category": "Blockchain"
+  },
+  {
+    "title": "Smart Contract Auditor",
+    "description": "Review and audit smart contracts for security vulnerabilities.",
+    "category": "Blockchain"
+  },
+  {
+    "title": "Decentralized Application (dApp) Developer",
+    "description": "Build applications that run on a decentralized network.",
+    "category": "Blockchain"
+  },
+  {
+    "title": "IoT Solutions Architect",
+    "description": "Design and oversee the implementation of IoT solutions.",
+    "category": "Internet of Things"
+  },
+  {
+    "title": "Embedded Systems Engineer",
+    "description": "Develop software for embedded devices and IoT devices.",
+    "category": "Internet of Things"
+  },
+  {
+    "title": "IoT Hardware Engineer",
+    "description": "Design and develop hardware components for IoT devices.",
+    "category": "Internet of Things"
+  },
+  {
+    "title": "IoT Data Scientist",
+    "description": "Analyze data generated from IoT devices to extract insights.",
+    "category": "Internet of Things"
+  }
+]

@@ -9,13 +9,15 @@
             <h1 class="mb-4">Tech Career Quiz</h1>
             <p class="lead mb-4">Discover which tech career path might be the best fit for you based on your interests, skills, and preferences.</p>
             
+            {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
             <form action="{{ url_for('quiz') }}" method="post" class="needs-validation" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="card mb-4">
                     <div class="card-body">
-                        <h5 class="card-title">Programming Interests</h5>
+                        <h2 class="h5 card-title"><label for="interests">Programming Interests</label></h2>
                         <p class="card-text">What aspects of programming interest you the most?</p>
                         <div class="mb-3">
-                            <select name="interests" class="form-select" required>
+                            <select id="interests" name="interests" class="form-select" required>
                                 <option value="">Select your primary interest...</option>
                                 <option value="web">Web Development (Frontend/Backend)</option>
                                 <option value="mobile">Mobile App Development</option>
@@ -32,10 +34,10 @@
                 
                 <div class="card mb-4">
                     <div class="card-body">
-                        <h5 class="card-title">Technical Skills</h5>
+                        <h2 class="h5 card-title"><label for="skills">Technical Skills</label></h2>
                         <p class="card-text">Which technical skills do you already have or are interested in learning?</p>
                         <div class="mb-3">
-                            <select name="skills" class="form-select" required>
+                            <select id="skills" name="skills" class="form-select" required>
                                 <option value="">Select your strongest skill...</option>
                                 <option value="frontend">Frontend (HTML, CSS, JavaScript)</option>
                                 <option value="backend">Backend (Python, Java, Node.js)</option>
@@ -52,10 +54,10 @@
                 
                 <div class="card mb-4">
                     <div class="card-body">
-                        <h5 class="card-title">Problem-Solving Style</h5>
+                        <h2 class="h5 card-title"><label for="strengths">Problem-Solving Style</label></h2>
                         <p class="card-text">How do you prefer to approach technical problems?</p>
                         <div class="mb-3">
-                            <select name="strengths" class="form-select" required>
+                            <select id="strengths" name="strengths" class="form-select" required>
                                 <option value="">Select your approach...</option>
                                 <option value="analytical">Analytical & Systematic</option>
                                 <option value="creative">Creative & Innovative</option>
@@ -69,10 +71,10 @@
                 
                 <div class="card mb-4">
                     <div class="card-body">
-                        <h5 class="card-title">Work Environment</h5>
+                        <h2 class="h5 card-title"><label for="personality">Work Environment</label></h2>
                         <p class="card-text">What's your ideal work environment?</p>
                         <div class="mb-3">
-                            <select name="personality" class="form-select" required>
+                            <select id="personality" name="personality" class="form-select" required>
                                 <option value="">Select your preference...</option>
                                 <option value="startup">Startup (Fast-paced, innovative)</option>
                                 <option value="enterprise">Enterprise (Structured, established)</option>

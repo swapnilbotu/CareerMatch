@@ -1,5 +1,7 @@
 # CareerMatch
 
+**Live:** [careermatch.swapnilbotu.com](https://careermatch.swapnilbotu.com/) · [Devpost](https://devpost.com/software/career-match)
+
 A comprehensive career guidance application designed to help high school students find their ideal career paths and guide them on how to reach their goals.
 
 ## Features
@@ -9,11 +11,11 @@ A comprehensive career guidance application designed to help high school student
 - **Career Details**: View essential information about chosen careers, including salary, education requirements, daily tasks, and employment projections.
 - **Career Videos**: Watch short videos that summarize the main points of each career.
 - **Training Programs**: Access information about related training programs and certifications.
-- **Volunteer Opportunities**: Find relevant volunteer opportunities based on your location and career field.
+- **Volunteer Opportunities**: Search external volunteering resources by career and ZIP code; individual listings are not verified.
 
 ## Prerequisites
 
-- Python 3.9 or higher
+- Python 3.12
 - pip (Python package installer)
 - Git (for cloning the repository)
 - A modern web browser
@@ -22,8 +24,8 @@ A comprehensive career guidance application designed to help high school student
 
 1. Clone this repository:
    ```bash
-   git clone https://github.com/yourusername/KTHacks_CareerMatch.git
-   cd KTHacks_CareerMatch
+   git clone https://github.com/swapnilbotu/CareerMatch.git
+   cd CareerMatch
    ```
 
 2. Create and activate a virtual environment (recommended):
@@ -46,6 +48,7 @@ A comprehensive career guidance application designed to help high school student
    ```
    CAREER_USER_ID=your-career-onestop-user-id
    CAREER_API_TOKEN=your-career-onestop-api-token
+   GOOGLE_API_KEY=your-google-api-key
    FLASK_SECRET_KEY=your-secret-key-here
    ```
    Note: You'll need to sign up for a CareerOneStop API account to get the user ID and API token.
@@ -101,3 +104,10 @@ Common issues and solutions:
 ## License
 
 This project is licensed under the MIT License - see the LICENSE file for details. 
+
+
+## Production
+
+The canonical production site is https://careermatch.swapnilbotu.com/. Vercel uses the Flask entry point in app.py and Python 3.12. Set credentials as Vercel environment variables; never commit .env or actual credentials. See .env.example. The sitemap is generated from the career catalog and excludes chat sessions, quiz submissions, and volunteer searches.
+
+Run tests: `python -m unittest discover -s tests -v`.

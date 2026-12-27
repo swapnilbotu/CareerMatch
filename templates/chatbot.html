@@ -45,20 +45,22 @@
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
-                            <li class="breadcrumb-item"><a href="{{ url_for('career_details', career_name=career) }}">{{ career }}</a></li>
+                            {% if current_career %}<li class="breadcrumb-item"><a href="{{ url_for('career_details', career_name=career_key) }}">{{ career }}</a></li>{% endif %}
                             <li class="breadcrumb-item active" aria-current="page">Career Bot</li>
                         </ol>
                     </nav>
                     <div class="d-flex justify-content-between align-items-center">
                         <h1 class="display-4 mb-0">Career Bot</h1>
-                        <a href="{{ url_for('reset_chat', career=career) }}" class="btn btn-outline-secondary">
+                        <a href="{{ url_for('reset_chat', career=career_key) }}" class="btn btn-outline-secondary">
                             <i class="bi bi-arrow-counterclockwise"></i> Reset Chat
                         </a>
                     </div>
                     <p class="lead text-muted">Ask questions about {{ career }} and get personalized advice.</p>
                 </div>
             </div>
-            <div class="chat-container" id="chatContainer">
+            <p class="small text-muted">AI can make mistakes. Please do not enter personal or sensitive information; messages are sent to Google Gemini to generate responses.</p>
+            {% if error %}<div class="alert alert-warning" role="alert">{{ error }}</div>{% endif %}
+            <div class="chat-container" id="chatContainer" role="log" aria-label="Career advisor conversation">
                 {% if not chat_history %}
                 <div class="message bot-message">
                     <div>Hi! I'm your AI career advisor. How can I help you explore career options today?</div>
@@ -95,9 +97,10 @@
                 </div>
             </div>
 
-            <form action="{{ url_for('chatbot', career=career, session_id=session.get('session_id', '')) }}" method="post" class="mb-4">
+            <form action="{{ url_for('chatbot', career=career_key) }}" method="post" class="mb-4" id="chatForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="input-group">
-                    <input type="text" name="message" class="form-control" placeholder="Type your message here..." required id="chatInput">
+                    <input type="text" name="message" class="form-control" placeholder="Type your message here..." required id="chatInput" aria-label="Ask a career question" maxlength="600" value="{{ prompt }}">
                     <button type="submit" class="btn btn-primary">Send</button>
                 </div>
             </form>

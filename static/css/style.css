@@ -232,3 +232,17 @@ footer a:hover {
         max-width: 90%;
     }
 } 
+/* Contrast improvements, keyboard and reduced-motion support */
+:root { --primary-color: #2464a5; }
+.navbar { background: linear-gradient(135deg,#245f9b,#194a82); }
+.btn-primary { color: #fff; }
+.btn-outline-primary { color: #245f9b; }
+.btn-outline-primary:hover { color: #fff; }
+:focus-visible { outline: 3px solid #174d90; outline-offset: 3px; }
+.message { overflow-wrap: anywhere; white-space: pre-wrap; }
+.user-message { background: #245f9b !important; color: white; }
+.user-message .message-time { color: #f1f5f9; }
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .card:hover,.btn:hover { transform: none; }
+}
