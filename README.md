@@ -111,3 +111,6 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 The canonical production site is https://careermatch.swapnilbotu.com/. Vercel uses the Flask entry point in app.py and Python 3.12. Set credentials as Vercel environment variables; never commit .env or actual credentials. See .env.example. The sitemap is generated from the career catalog and excludes chat sessions, quiz submissions, and volunteer searches.
 
 Run tests: `python -m unittest discover -s tests -v`.
+
+
+The Career Bot is paused by default. Set `CAREER_BOT_ENABLED=true` in the deployment environment only when Gemini access has been restored. Until then, chat submissions are rejected server-side and the chat controls are disabled.

@@ -10,7 +10,7 @@
     <h2 class="h4">Where does career information come from?</h2>
     <p>Introductory descriptions come from the CareerMatch catalog. When available, occupation information comes from the <a href="https://www.careeronestop.org/">CareerOneStop</a> service. Labor market figures may refer to related occupations and a particular reference location. Check the original source for up-to-date local estimates.</p>
     <h2 class="h4">What does the AI advisor do?</h2>
-    <p>The advisor uses Google Gemini for conversational career guidance. It can make mistakes and should not be relied on as a sole source of career or employment information. Avoid providing sensitive personal information.</p>
+    <p>{% if not career_bot_enabled %}The advisor is temporarily unavailable. When active, it uses Google Gemini for conversational career guidance.{% else %}The advisor uses Google Gemini for conversational career guidance.{% endif %} It can make mistakes and should not be relied on as a sole source of career or employment information. Avoid providing sensitive personal information.</p>
     <h2 class="h4">Do I need an account?</h2>
     <p>No. Progress and recent chat history are stored in a signed browser session. You can clear progress by removing the site's cookies and reset the chat at any time.</p>
     <h2 class="h4">Does CareerMatch verify volunteer listings?</h2>

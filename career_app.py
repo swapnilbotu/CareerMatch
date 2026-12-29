@@ -24,6 +24,7 @@ app.config.update(
     SESSION_COOKIE_SECURE=bool(os.getenv("VERCEL")),
     MAX_CONTENT_LENGTH=16 * 1024,
     SEND_FILE_MAX_AGE_DEFAULT=86400,
+    CAREER_BOT_ENABLED=os.getenv("CAREER_BOT_ENABLED", "false").lower() == "true",
 )
 
 BADGES = {
@@ -57,7 +58,7 @@ HOME_SEO = seo("CareerMatch | Free Tech Career Quiz & AI Career Guide",
 def global_context():
     return {"site_url": SITE_URL, "site_year": datetime.now().year,
             "career_slug": slugify, "resolve_career": resolve_career,
-            "csrf_token": csrf_token}
+            "csrf_token": csrf_token, "career_bot_enabled": app.config["CAREER_BOT_ENABLED"]}
 
 def csrf_token():
     if "csrf_token" not in session:
@@ -245,6 +246,10 @@ def chatbot(career):
     display = selected["title"] if selected else "technology careers"
     if request.method == "GET" and career != slug:
         return redirect(url_for("chatbot",career=slug) + ("?" + request.query_string.decode("utf-8","replace") if request.query_string else ""), code=302)
+    if not app.config["CAREER_BOT_ENABLED"]:
+        return render_template("chatbot.html", career=display, career_key=slug,
+            current_career=selected, chat_history=[], now=datetime.now(), prompt="", error=None,
+            seo=seo("AI Career Advisor | CareerMatch","The Career Bot is temporarily unavailable.", "/chatbot/",index=False)), (503 if request.method == "POST" else 200)
     if session.get("chat_career") != slug:
         session["chat_history"] = []
         session["chat_career"] = slug

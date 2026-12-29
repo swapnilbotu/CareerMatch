@@ -78,7 +78,7 @@ class CareerMatchTests(unittest.TestCase):
         self.assertEqual(self.client.post('/quiz',data={'csrf_token':self.csrf}).status_code,400)
 
     def test_chat_prefill_no_api_get_and_post(self):
-        with patch('career_app.get_chat_response',return_value='Start by taking a Python course.') as ai:
+        with patch.dict(app.config, {'CAREER_BOT_ENABLED': True}), patch('career_app.get_chat_response',return_value='Start by taking a Python course.') as ai:
             r=self.client.get('/chatbot/data-scientist?question=How%20can%20I%20start%3F')
             self.assertEqual(r.status_code,200)
             self.assertFalse(ai.called)
@@ -89,6 +89,24 @@ class CareerMatchTests(unittest.TestCase):
             self.assertEqual(ai.call_count,1)
             r=self.client.get(r.location)
             self.assertIn('Start by taking a Python course.',r.get_data(as_text=True))
+
+    def test_disabled_chat_never_calls_gemini(self):
+        with patch.dict(app.config, {'CAREER_BOT_ENABLED': False}), patch('career_app.get_chat_response') as ai:
+            with self.client.session_transaction() as sess:
+                sess["chat_career"]="data-scientist"
+                sess["chat_history"]=[{"role":"user","content":"old message","time":"10:00 AM"}]
+            for path in ("/chatbot/", "/chatbot/data-scientist?question=Test"):
+                r=self.client.get(path)
+                self.assertEqual(r.status_code,200)
+                body=html.unescape(r.get_data(as_text=True))
+                self.assertIn("Sorry! The Career Bot is currently unavailable. Swapnil ran out of tokens :(",body)
+                self.assertNotIn("AI can make mistakes. Please do not enter",body)
+                self.assertNotIn("old message",body)
+                self.assertRegex(body,r'<input[^>]+id="chatInput"[^>]+disabled')
+                self.assertRegex(body,r'<button[^>]+type="submit"[^>]+disabled')
+            r=self.client.post("/chatbot/data-scientist",data={"csrf_token":self.csrf,"message":"Test"})
+            self.assertEqual(r.status_code,503)
+            ai.assert_not_called()
 
     def test_gemini_http_errors_are_sanitized(self):
         response=Mock(status_code=403)

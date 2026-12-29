@@ -7,7 +7,7 @@
     <div class="row justify-content-center text-center">
         <div class="col-md-8">
             <h1 class="display-4 mb-4">Find Your Tech Career Match</h1>
-            <p class="lead mb-5">Explore computer science and technology careers that match your interests and skills. Take a free career quiz and get practical guidance from an AI career advisor.</p>
+            <p class="lead mb-5">Explore computer science and technology careers that match your interests and skills. Take a free career quiz and explore detailed career profiles.{% if career_bot_enabled %} Get practical guidance from an AI career advisor, too.{% endif %}</p>
             
             <div class="d-grid gap-3 d-sm-flex justify-content-sm-center mb-5">
                 <a href="/quiz" class="btn btn-primary btn-lg px-4">Take Career Quiz</a>
@@ -41,7 +41,7 @@
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
                     <h2 class="h3 card-title">Career Bot</h2>
-                    <p class="card-text">Have a conversation with our AI career advisor to get personalized guidance and answers to your career questions.</p>
+                    <p class="card-text">{% if career_bot_enabled %}Have a conversation with our AI career advisor to get personalized guidance and answers to your career questions.{% else %}Our AI career advisor is temporarily unavailable.{% endif %}</p>
                     <a href="{{ url_for('chatbot', career='general') }}" class="btn btn-primary">Chat Now</a>
                 </div>
             </div>
