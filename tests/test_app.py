@@ -43,8 +43,14 @@ class CareerMatchTests(unittest.TestCase):
             self.assertEqual(r.status_code,200,url)
             self.assertIn(f'rel="canonical" href="{url}"',r.get_data(as_text=True))
 
+    def test_homepage_search_metadata(self):
+        body = self.client.get("/").get_data(as_text=True)
+        self.assertIn("<title>CareerMatch | Career Exploration Platform</title>", body)
+        self.assertIn('name="description" content="Explore and get matched with careers in technology based on your interests and personality!"', body)
+        self.assertIn('property="og:title" content="CareerMatch | Career Exploration Platform"', body)
+
     def test_browser_titles_match_page_headlines(self):
-        pages = ["/", "/quiz", "/career-explorer", "/faq", "/chatbot/",
+        pages = ["/quiz", "/career-explorer", "/faq", "/chatbot/",
                  "/chatbot/data-scientist", "/volunteer?career=data-scientist", "/unknown-page"]
         pages += [f"/career/{career['slug']}" for career in CAREERS]
         with patch("utils.get_career_data", return_value=None):

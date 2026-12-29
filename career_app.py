@@ -51,8 +51,8 @@ def seo(title, description, path, index=True, breadcrumbs=None):
                 for i, (name, p) in enumerate(breadcrumbs, start=1)]})
     return {"title": title, "description": description, "canonical": url, "index": index, "schema": schema if index else []}
 
-HOME_SEO = seo("Find Your Tech Career Match | CareerMatch",
-    "Explore technology and computer science careers with CareerMatch. Take a free career quiz, discover career paths, and ask an AI career advisor.", "/")
+HOME_SEO = seo("CareerMatch | Career Exploration Platform",
+    "Explore and get matched with careers in technology based on your interests and personality!", "/")
 
 @app.context_processor
 def global_context():
