@@ -43,6 +43,25 @@ class CareerMatchTests(unittest.TestCase):
             self.assertEqual(r.status_code,200,url)
             self.assertIn(f'rel="canonical" href="{url}"',r.get_data(as_text=True))
 
+    def test_browser_titles_match_page_headlines(self):
+        pages = ["/", "/quiz", "/career-explorer", "/faq", "/chatbot/",
+                 "/chatbot/data-scientist", "/volunteer?career=data-scientist", "/unknown-page"]
+        pages += [f"/career/{career['slug']}" for career in CAREERS]
+        with patch("utils.get_career_data", return_value=None):
+            responses = [(path, self.client.get(path)) for path in pages]
+        results = self.client.post("/quiz", data={"csrf_token": self.csrf, "interests": "ai",
+                   "skills": "ai", "strengths": "research", "personality": "research"})
+        responses.append(("quiz results", results))
+        for path, response in responses:
+            with self.subTest(path=path):
+                body = response.get_data(as_text=True)
+                title = re.search(r"<title>(.*?)</title>", body, re.S)
+                headline = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S)
+                self.assertIsNotNone(title, path)
+                self.assertIsNotNone(headline, path)
+                self.assertEqual(html.unescape(title.group(1)).strip(),
+                                 html.unescape(headline.group(1)).strip() + " | CareerMatch")
+
     def test_robots(self):
         r=self.client.get('/robots.txt')
         self.assertEqual(r.status_code,200)

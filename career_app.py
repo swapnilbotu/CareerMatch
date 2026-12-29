@@ -51,7 +51,7 @@ def seo(title, description, path, index=True, breadcrumbs=None):
                 for i, (name, p) in enumerate(breadcrumbs, start=1)]})
     return {"title": title, "description": description, "canonical": url, "index": index, "schema": schema if index else []}
 
-HOME_SEO = seo("CareerMatch | Free Tech Career Quiz & AI Career Guide",
+HOME_SEO = seo("Find Your Tech Career Match | CareerMatch",
     "Explore technology and computer science careers with CareerMatch. Take a free career quiz, discover career paths, and ask an AI career advisor.", "/")
 
 @app.context_processor
@@ -124,7 +124,7 @@ def index():
 
 @app.route("/quiz", methods=["GET", "POST"])
 def quiz():
-    meta = seo("Free Tech Career Quiz for Students | CareerMatch",
+    meta = seo("Tech Career Quiz | CareerMatch",
         "Answer four questions about your interests, skills, problem-solving style and work preferences to explore computer science and technology careers.", "/quiz")
     if request.method == "POST":
         validate_csrf()
@@ -134,7 +134,7 @@ def quiz():
         session["programming_interest"] = interest
         award_badge("quiz_completed")
         return render_template("results.html", careers=recommendations(interest, skill, strength, personality),
-            seo=seo("Your Career Recommendations | CareerMatch", "Explore your personalized career suggestions.", "/quiz", index=False))
+            seo=seo("Your Career Matches | CareerMatch", "Explore your personalized career suggestions.", "/quiz", index=False))
     return render_template("quiz.html", seo=meta)
 
 @app.get("/career-explorer")
@@ -143,7 +143,7 @@ def career_explorer():
     for career in CAREERS:
         groups.setdefault(career["category"], []).append(career)
     return render_template("career_explorer.html", career_categories=groups, seo=seo(
-        "Explore Technology Careers & Skills | CareerMatch",
+        "Career Explorer | CareerMatch",
         "Browse technology careers in software development, data science, artificial intelligence, cybersecurity, cloud computing, and more.",
         "/career-explorer", breadcrumbs=[("Home","/"),("Career Explorer","/career-explorer")]))
 
@@ -167,7 +167,7 @@ def career_details(career_name):
     path = f"/career/{career['slug']}"
     description = f"Explore a career as a {career['title']}: {career['description']} Learn about skills, training, and next steps."
     return render_template("career_details.html", career=career["title"], career_data=career_data, current_career=career,
-        seo=seo(f"{career['title']}: Skills, Education & Career Guide | CareerMatch", description, path,
+        seo=seo(f"{career['title']} | CareerMatch", description, path,
                 breadcrumbs=[("Home","/"),("Career Explorer","/career-explorer"),(career["title"],path)]))
 
 @app.get("/faq")
@@ -200,7 +200,7 @@ def volunteer_opportunities():
             ]
     return render_template("volunteer.html", career=career["title"], current_career=career, zip_code=zip_code,
         radius=radius, opportunities=opportunities, error=error,
-        seo=seo("Volunteer Resources | CareerMatch","Explore volunteering resources relevant to your career interests.", "/volunteer",index=False))
+        seo=seo(f"Explore Volunteer Opportunities for {career['title']} | CareerMatch","Explore volunteering resources relevant to your career interests.", "/volunteer",index=False))
 
 def get_chat_response(message, career, history):
     key = os.getenv("GOOGLE_API_KEY")
@@ -249,7 +249,7 @@ def chatbot(career):
     if not app.config["CAREER_BOT_ENABLED"]:
         return render_template("chatbot.html", career=display, career_key=slug,
             current_career=selected, chat_history=[], now=datetime.now(), prompt="", error=None,
-            seo=seo("AI Career Advisor | CareerMatch","The Career Bot is temporarily unavailable.", "/chatbot/",index=False)), (503 if request.method == "POST" else 200)
+            seo=seo("Career Bot | CareerMatch","The Career Bot is temporarily unavailable.", "/chatbot/",index=False)), (503 if request.method == "POST" else 200)
     if session.get("chat_career") != slug:
         session["chat_history"] = []
         session["chat_career"] = slug
@@ -276,7 +276,7 @@ def chatbot(career):
             return redirect(url_for("chatbot",career=slug), code=303)
     return render_template("chatbot.html", career=display, career_key=slug, current_career=selected,
         chat_history=history, now=datetime.now(), prompt=prompt[:600], error=error,
-        seo=seo("AI Career Advisor | CareerMatch","Ask questions about technology careers and explore practical next steps.", "/chatbot/",index=False))
+        seo=seo("Career Bot | CareerMatch","Ask questions about technology careers and explore practical next steps.", "/chatbot/",index=False))
 
 @app.get("/reset-chat/<path:career>")
 def reset_chat(career):
@@ -286,7 +286,7 @@ def reset_chat(career):
 
 @app.errorhandler(404)
 def not_found(error):
-    return render_template("404.html",seo=seo("Page Not Found | CareerMatch","Find career guidance and explore technology careers on CareerMatch.","/",index=False)),404
+    return render_template("404.html",seo=seo("Page not found | CareerMatch","Find career guidance and explore technology careers on CareerMatch.","/",index=False)),404
 
 if __name__ == "__main__":
     app.run()
