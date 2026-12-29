@@ -17,7 +17,7 @@
             <h1 class="mb-4">{{ career }}</h1>
             <p class="lead">{{ current_career.description }}</p>
             {% if career_data.source_available %}
-            <p class="small text-muted">Occupation information: <a href="https://www.careeronestop.org/">CareerOneStop</a> and <a href="https://www.onetonline.org/link/summary/{{ career_data.occupation_code }}">O*NET</a>. <strong>Reference occupation: {{ career_data.title }}.</strong> Official statistics may describe a broader occupational group rather than this specific job title.{% if career_data.cached %} Showing last available data.{% endif %}</p>
+            <p class="small text-muted">Occupation information: <a href="https://www.careeronestop.org/">CareerOneStop</a> (U.S. Department of Labor, Employment and Training Administration and Minnesota Department of Employment and Economic Development) and <a href="https://www.onetonline.org/link/summary/{{ career_data.occupation_code }}">O*NET</a>. <strong>Reference occupation: {{ career_data.title }}.</strong> Official statistics may describe a broader occupational group rather than this specific job title.{% if career_data.cached %} Showing last available data.{% endif %}</p>
             {% else %}<p class="small text-muted">Live occupation data is temporarily unavailable. View the <a href="https://www.onetonline.org/link/summary/{{ career_data.occupation_code }}">reference occupation on O*NET</a> for wages, outlook and education.</p>{% endif %}
             
             <div class="card mb-4">
