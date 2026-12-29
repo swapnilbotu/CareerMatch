@@ -143,6 +143,17 @@ class CareerMatchTests(unittest.TestCase):
             self.assertIn("2025–2035",data["growth_projections"])
             self.assertIsNone(utils._career_data("15-1254.00")) # Never silently use a different job.
 
+    def test_career_api_http_errors_are_sanitized(self):
+        response=Mock(status_code=401)
+        response.raise_for_status.side_effect=requests.HTTPError("private provider details",response=response)
+        with patch.dict('os.environ', {'CAREER_USER_ID':'test-user','CAREER_API_TOKEN':' test-token '}), patch('utils.requests.get',return_value=response) as fetch:
+            with self.assertLogs("utils",level="WARNING") as logs:
+                self.assertIsNone(utils._career_data("15-2051.00"))
+            self.assertEqual(fetch.call_args.kwargs["headers"]["Authorization"],"Bearer test-token")
+            self.assertIn("HTTP 401"," ".join(logs.output))
+            self.assertNotIn("private provider details"," ".join(logs.output))
+            self.assertNotIn("test-token"," ".join(logs.output))
+
     def test_api_failure_is_not_cached(self):
         utils._CACHE.clear()
         with patch("utils._career_data",side_effect=[None,{"title":"Data Scientists"}]) as fetch:

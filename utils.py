@@ -16,17 +16,22 @@ _CACHE = {}
 REFERENCE_LOCATION = "95747"  # Configured California reference location from original app.
 
 def _get(url, params=None):
-    token = os.getenv("CAREER_API_TOKEN")
-    if not token or not os.getenv("CAREER_USER_ID"):
+    token = os.getenv("CAREER_API_TOKEN", "").strip()
+    if not token or not os.getenv("CAREER_USER_ID", "").strip():
         return None
     try:
         response = requests.get(url, headers={"Authorization":"Bearer "+token, "Accept":"application/json"},
             params=params, timeout=(2,3))
         response.raise_for_status()
         return response.json()
-    except (requests.RequestException, ValueError):
-        LOGGER.warning("CareerOneStop request unavailable")
-        return None
+    except requests.HTTPError as exc:
+        status = exc.response.status_code if exc.response is not None else "unknown"
+        LOGGER.warning("CareerOneStop returned HTTP %s", status)
+    except requests.RequestException as exc:
+        LOGGER.warning("CareerOneStop connection failed: %s", type(exc).__name__)
+    except ValueError:
+        LOGGER.warning("CareerOneStop returned invalid JSON")
+    return None
 
 def _safe_url(value):
     if isinstance(value,str) and urlparse(value).scheme == "https" and urlparse(value).netloc:
@@ -60,13 +65,14 @@ def _wage_parts(records):
     return "; ".join(f"{period}: {parts[period]}" for period in ("Annual","Hourly") if period in parts)
 
 def _career_data(code):
-    user_id = os.getenv("CAREER_USER_ID")
-    if not user_id or not os.getenv("CAREER_API_TOKEN"):
+    user_id = os.getenv("CAREER_USER_ID", "").strip()
+    if not user_id or not os.getenv("CAREER_API_TOKEN", "").strip():
+        LOGGER.warning("CareerOneStop credentials are not configured")
         return None
     user_id = quote(user_id,safe="")
     detail = _get(f"{BASE}/{user_id}/{quote(str(code),safe='')}/{REFERENCE_LOCATION}",
-        params={"training":True,"dwas":True,"wages":True,"projectedEmployment":True,
-                "relatedOnetTitles":True,"trainingPrograms":True,"enableMetaData":True,"videos":True})
+        params={"training":"true","dwas":"true","wages":"true","projectedEmployment":"true",
+                "relatedOnetTitles":"true","trainingPrograms":"true","enableMetaData":"true","videos":"true"})
     if not isinstance(detail,dict) or not _as_list(detail.get("OccupationDetail")):
         return None
     # Require an exact ID in the response; never display an unrelated search match.
